@@ -1,0 +1,47 @@
+{% extends 'tickets/base.html' %}
+
+{% block content %}
+<h2>All Bugs</h2>
+
+{% if user.is_authenticated %}
+    <a href="{% url 'ticket-create' %}" class="btn btn-primary">+ Report New Bug</a>
+{% else %}
+    <p><a href="{% url 'login' %}">Login</a> to report bugs</p>
+{% endif %}
+
+<table>
+    <thead>
+        <tr>
+            <th>Priority</th>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Reported By</th>
+            <th>Created</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ticket in tickets %}
+        <tr>
+            <td class="priority-{{ ticket.priority }}">
+                {{ ticket.get_priority_display }}
+            </td>
+            <td>{{ ticket.title }}</td>
+            <td>{{ ticket.get_status_display }}</td>
+            <td>{{ ticket.created_by.username }}</td>
+            <td>{{ ticket.created_at|date:"M d, Y" }}</td>
+            <td>
+                {% if user == ticket.created_by %}
+                    <a href="{% url 'ticket-update' ticket.pk %}">Edit</a> |
+                    <a href="{% url 'ticket-delete' ticket.pk %}" style="color: red;">Delete</a>
+                {% else %}
+                    <span style="color: gray;">View Only</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No bugs reported yet! 🎉</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
